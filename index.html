@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>Circle of Fifths</title>
-  <meta name="description" content="An interactive circle of fifths: keys, key signatures, scales, diatonic chords and playable progressions." />
+  <meta name="description" content="An interactive circle of fifths: keys, key signatures, scales, diatonic chords and metal scales and modes with playable riffs." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Music&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -72,8 +72,9 @@
       </div>
 
       <div class="block">
-        <h3>Common progressions</h3>
-        <div id="progs" class="progs"></div>
+        <h3>Metal scales &amp; modes on <span id="metalRoot" class="root-name">C</span></h3>
+        <p class="hint">Built on the selected key's root note. Highlighted notes give each scale its character. Try E minor for the classic metal starting point.</p>
+        <div id="metal" class="metal"></div>
       </div>
 
       <div class="block">

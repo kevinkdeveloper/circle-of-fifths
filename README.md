@@ -8,7 +8,8 @@ An interactive circle of fifths for exploring keys, key signatures, scales and c
 - **Select any of the 24 major and minor keys**: the seven chords that belong to the key light up on the wheel, labelled with Roman numerals (I, ii, iii, IV, V, vi, vii°).
 - **Key signature on a treble staff**, with correctly spelled scale notes (e.g. E♯ in F♯ major, C♭ in G♭ major).
 - **Enharmonic spelling switch** for the keys at the bottom of the circle: B/C♭, F♯/G♭ and D♭/C♯.
-- **Sound** (Web Audio API, no samples): play the scale, any single note, any chord, or a common progression (pop I–V–vi–IV, jazz ii–V–I, Andalusian, and others), with chords flashing on the wheel as they play.
+- **Sound** (Web Audio API, no samples): play the scale, any single note or any chord. Each segment on the wheel lights up in a brighter shade of its colour while it sounds.
+- **Metal scales and modes** on the selected root: natural minor, harmonic minor, Phrygian, Phrygian dominant, Locrian, Dorian, Hungarian minor, double harmonic and minor pentatonic. Each shows its spelled notes and interval formula with the characteristic notes highlighted, and can play the scale or a short distorted riff in that scale.
 - **Related keys**: jump to the relative, parallel, dominant and subdominant key.
 - **Built for phones**: swipe the wheel to step around the circle, large touch targets, a compact key bar with play/next/previous that appears when you scroll down, and a side-by-side layout in landscape.
 - **Installable app**: add it to your home screen from the browser and it opens full screen like a normal app, and works offline after the first visit.

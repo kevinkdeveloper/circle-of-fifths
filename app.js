@@ -22,24 +22,71 @@
   const Q_INTERVALS = { '': [0, 4, 7], m: [0, 3, 7], dim: [0, 3, 6] };
   const Q_SUFFIX = { '': '', m: 'm', dim: '°' };
 
-  const PROGRESSIONS = {
-    major: [
-      { name: 'Pop / "Axis"', deg: [0, 4, 5, 3] },
-      { name: 'Classic rock & roll', deg: [0, 3, 4, 0] },
-      { name: '1950s doo-wop', deg: [0, 5, 3, 4] },
-      { name: 'Jazz ii–V–I', deg: [1, 4, 0, 0] },
-      { name: 'Sad-pop rotation', deg: [5, 3, 0, 4] },
-      { name: 'Pachelbel-style', deg: [0, 4, 5, 2, 3, 0, 3, 4] },
-    ],
-    minor: [
-      { name: 'Minor blues-ish', deg: [0, 3, 4, 0] },
-      { name: 'Epic / Aeolian', deg: [0, 5, 2, 6] },
-      { name: 'Rock descent', deg: [0, 6, 5, 6] },
-      { name: 'Minor ii°–v–i', deg: [1, 4, 0, 0] },
-      { name: 'Andalusian-style', deg: [0, 6, 5, 4] },
-      { name: 'Ballad', deg: [0, 3, 6, 2] },
-    ],
-  };
+  // Metal scales and modes, built on the selected key's root.
+  //   steps:   semitones above the root
+  //   letters: letter offset for each note (lets 5-note scales spell properly)
+  //   char:    indexes of the notes that give the scale its character
+  //   riff:    space-separated tokens, one eighth note each:
+  //              c   palm-muted chug on the low root
+  //              Pn  power chord on scale note n
+  //              Nn  single note n (n >= scale length goes up an octave)
+  //              -   hold the previous sound
+  const METAL_SCALES = [
+    {
+      name: 'Natural minor', aka: 'Aeolian',
+      steps: [0, 2, 3, 5, 7, 8, 10], char: [5, 6],
+      desc: 'The default dark sound of metal. Power chords on 1, ♭6 and ♭7 give the classic epic gallop.',
+      riff: 'P0 c c P5 c c P6 - P0 c c P5 c c P6 P6',
+    },
+    {
+      name: 'Harmonic minor', aka: 'Natural minor with a raised 7th',
+      steps: [0, 2, 3, 5, 7, 8, 11], char: [6],
+      desc: 'Neoclassical shred. The gap between ♭6 and the raised 7 gives it a dramatic, baroque sound.',
+      riff: 'c c c N4 N5 N6 N7 - c c c N7 N6 N5 N4 -',
+    },
+    {
+      name: 'Phrygian', aka: '3rd mode of major',
+      steps: [0, 1, 3, 5, 7, 8, 10], char: [1],
+      desc: 'Heavy and menacing. Chug the root and stab the ♭2 a semitone above. A staple of thrash and death metal.',
+      riff: 'c c c P1 c c c P1 c c P1 c P6 - P0 -',
+    },
+    {
+      name: 'Phrygian dominant', aka: '5th mode of harmonic minor',
+      steps: [0, 1, 4, 5, 7, 8, 10], char: [1, 2],
+      desc: 'Phrygian with a major 3rd. A Middle Eastern, exotic sound, often used in black, folk and symphonic metal.',
+      riff: 'c c P1 c c N2 N1 c c c P1 c N3 N2 N1 N0',
+    },
+    {
+      name: 'Locrian', aka: '7th mode of major',
+      steps: [0, 1, 3, 5, 6, 8, 10], char: [1, 4],
+      desc: 'The darkest mode: ♭2 and a ♭5 tritone, so the root never feels settled. Dissonant, djent and doom territory.',
+      riff: 'c c P1 c c c P4 c c P1 c c P0 - - -',
+    },
+    {
+      name: 'Dorian', aka: '2nd mode of major',
+      steps: [0, 2, 3, 5, 7, 9, 10], char: [5],
+      desc: 'Minor with a natural 6th. Less bleak, more groove. Common in nu metal and prog.',
+      riff: 'P0 c N5 c P3 c c P0 c N5 c P6 - P3 - -',
+    },
+    {
+      name: 'Hungarian minor', aka: 'Gypsy minor',
+      steps: [0, 2, 3, 6, 7, 8, 11], char: [3, 6],
+      desc: 'Harmonic minor with a ♯4. Two exotic gaps make it sinister and theatrical.',
+      riff: 'c c N2 N3 N4 N3 N2 c c c N4 N5 N6 N7 N6 N4',
+    },
+    {
+      name: 'Double harmonic', aka: 'Byzantine',
+      steps: [0, 1, 4, 5, 7, 8, 11], char: [1, 2, 5, 6],
+      desc: 'Two semitone-plus-gap pairs. The most "ancient temple" sound here. Great for intros and solos.',
+      riff: 'c N1 N2 N1 c N1 N2 N3 N4 N5 N6 N7 N6 N5 N4 -',
+    },
+    {
+      name: 'Minor pentatonic', aka: 'Five-note minor',
+      steps: [0, 3, 5, 7, 10], letters: [0, 2, 3, 4, 6], char: [],
+      desc: 'The riff and solo workhorse from classic heavy metal onwards. No ♭2 or ♭6, so it fits over almost anything minor.',
+      riff: 'c c N1 N2 c c N3 N2 c N4 N3 N2 N1 N0 - -',
+    },
+  ];
 
   const parse = (n) => ({ l: LETTERS.indexOf(n[0]), a: { '': 0, '#': 1, '##': 2, b: -1, bb: -2 }[n.slice(1)] });
   const pcOf = (n) => { const p = parse(n); return (((LETTER_PC[p.l] + p.a) % 12) + 12) % 12; };
@@ -47,15 +94,25 @@
   const mod = (x, m) => ((x % m) + m) % m;
 
   // Spell a scale letter-by-letter so every letter appears exactly once.
-  function spellScale(tonic, steps) {
+  function spellScale(tonic, steps, letters = null) {
     const t = parse(tonic);
     const tpc = mod(LETTER_PC[t.l] + t.a, 12);
     return steps.map((s, i) => {
-      const l = (t.l + i) % 7;
+      const l = (t.l + (letters ? letters[i] : i)) % 7;
       let d = mod(tpc + s - LETTER_PC[l], 12);
       if (d > 6) d -= 12;
       const acc = { 0: '', 1: '#', 2: '##', '-1': 'b', '-2': 'bb' }[d];
+      if (acc === undefined) return ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'][mod(tpc + s, 12)];
       return LETTERS[l] + acc;
+    });
+  }
+
+  // Interval formula relative to the major scale, e.g. 1 ♭2 3 4 5 ♭6 ♭7
+  function formula(sc) {
+    return sc.steps.map((st, i) => {
+      const L = sc.letters ? sc.letters[i] : i;
+      const d = st - MAJOR_STEPS[L];
+      return ({ '-2': '𝄫', '-1': '♭', 0: '', 1: '♯', 2: '𝄪' }[d] || '') + (L + 1);
     });
   }
 
@@ -159,6 +216,77 @@
     // Light the note's key on the outer ring while it sounds, spelled as in the
     // current key (e.g. C♯ in D major rather than the segment's default D♭)
     light(findSeg(mod(midi, 12), ''), when, Math.min(dur * 0.6, 0.6), label);
+  }
+
+  // Distorted guitar: detuned saws through a waveshaper, then a speaker-ish filter.
+  let distCurve = null;
+  function getDistCurve() {
+    if (distCurve) return distCurve;
+    const n = 2048, k = 60;
+    distCurve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      distCurve[i] = ((1 + k) * x) / (1 + k * Math.abs(x));
+    }
+    return distCurve;
+  }
+
+  function guitar(midis, when, dur, mute = false) {
+    const c = audio();
+    const t = c.currentTime + 0.02 + when;
+    const pre = c.createGain(), shaper = c.createWaveShaper();
+    const hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), mid = c.createBiquadFilter();
+    const out = c.createGain();
+    pre.gain.value = 0.9;
+    shaper.curve = getDistCurve();
+    shaper.oversample = '4x';
+    hp.type = 'highpass'; hp.frequency.value = 90;
+    mid.type = 'peaking'; mid.frequency.value = 750; mid.Q.value = 0.8; mid.gain.value = mute ? -2 : -6;
+    lp.type = 'lowpass'; lp.Q.value = 0.9;
+    lp.frequency.setValueAtTime(mute ? 1100 : 4200, t);
+    if (!mute) lp.frequency.exponentialRampToValueAtTime(2200, t + dur);
+    const vel = mute ? 0.075 : 0.065;
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.linearRampToValueAtTime(vel, t + 0.004);
+    out.gain.setValueAtTime(vel, t + dur * 0.75);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    for (const m of midis) {
+      for (const det of [-9, 9]) {
+        const o = c.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
+        o.detune.value = det;
+        o.connect(pre);
+        o.start(t);
+        o.stop(t + dur + 0.05);
+      }
+    }
+    pre.connect(shaper); shaper.connect(hp); hp.connect(mid); mid.connect(lp); lp.connect(out); out.connect(master);
+  }
+
+  // Play a riff string for a scale built on `tonic`. Returns its length in seconds.
+  function playRiff(sc, tonic, notes) {
+    const eighth = 0.15; // about 200 bpm
+    const base = 40 + mod(pcOf(tonic) - 4, 12); // low root between E2 and D♯3
+    const len = sc.steps.length;
+    const midiOf = (n) => base + sc.steps[n % len] + 12 * Math.floor(n / len);
+    const tokens = sc.riff.split(/\s+/);
+    tokens.forEach((tok, i) => {
+      if (tok === '-') return;
+      let hold = 1;
+      while (tokens[i + hold] === '-') hold++;
+      const when = i * eighth, dur = hold * eighth * 0.95;
+      if (tok === 'c') {
+        guitar([base], when, eighth * 0.55, true);
+        light(findSeg(mod(base, 12), ''), when, eighth * 0.5, fmt(notes[0]));
+      } else {
+        const n = +tok.slice(1);
+        const m = midiOf(n) + (tok[0] === 'N' ? 12 : 0);
+        guitar(tok[0] === 'P' ? [m, m + 7, m + 12] : [m], when, dur);
+        light(findSeg(mod(m, 12), ''), when, dur * 0.85, fmt(notes[n % len]) + (tok[0] === 'P' ? '5' : ''));
+      }
+    });
+    return tokens.length * eighth;
   }
 
   // Turn a wheel segment (background and letters) a brighter shade of its own
@@ -356,16 +484,28 @@
     });
   }
 
-  function playProgression(prog, chords) {
+  function markPlaying(card, sec) {
+    card.classList.add('playing');
+    later(() => card.classList.remove('playing'), sec);
+  }
+
+  function playMetalScale(sc, tonic, notes, card) {
     clearTimers();
-    const step = 0.95;
-    const chordBtns = [...$('chords').children];
-    prog.deg.forEach((d, i) => {
-      const ch = chords[d];
-      playChord(ch, i * step, step + 0.2);
-      later(() => chordBtns[d].classList.add('playing'), i * step);
-      later(() => chordBtns[d].classList.remove('playing'), i * step + step - 0.08);
+    const tpc = pcOf(tonic);
+    let base = 52 + mod(tpc - 4, 12); // E3..D♯4
+    const ups = sc.steps.map((st) => base + st).concat(base + 12);
+    const seq = ups.concat(ups.slice(0, -1).reverse());
+    const step = 0.2;
+    seq.forEach((m, i) => {
+      const idx = sc.steps.indexOf(mod(m - base, 12));
+      playNote(m, i * step, 0.32, fmt(notes[idx === -1 ? 0 : idx]));
     });
+    markPlaying(card, seq.length * step);
+  }
+
+  function playMetalRiff(sc, tonic, notes, card) {
+    clearTimers();
+    markPlaying(card, playRiff(sc, tonic, notes));
   }
 
   const currentChords = () => diatonicChords(keyAt(state.pos, state.mode));
@@ -482,15 +622,28 @@
         }));
     });
 
-    // Progressions
-    const progsEl = $('progs');
-    progsEl.innerHTML = '';
-    PROGRESSIONS[key.mode].forEach((p) => {
-      const rn = p.deg.map((d) => chords[d].numeral).join('–');
-      const names = p.deg.map((d) => chords[d].name).join(' – ');
-      progsEl.appendChild(button('prog',
-        `<span><span class="pn">${p.name}</span><span class="pr">${rn}</span><span class="pr">${names}</span></span><span class="pc">▶</span>`,
-        () => playProgression(p, chords)));
+    // Metal scales & modes on the selected root
+    $('metalRoot').textContent = fmt(key.tonic);
+    const metalEl = $('metal');
+    metalEl.innerHTML = '';
+    METAL_SCALES.forEach((sc) => {
+      const notes = spellScale(key.tonic, sc.steps, sc.letters);
+      const form = formula(sc);
+      const cell = (arr) => arr.map((x, i) => `<span${sc.char.includes(i) ? ' class="hl"' : ''}>${x}</span>`).join('');
+      const card = document.createElement('div');
+      card.className = 'mcard';
+      card.innerHTML = `
+        <div class="mtop">
+          <div><div class="mn">${sc.name}</div><div class="ma">${sc.aka}</div></div>
+          <div class="mbtns"></div>
+        </div>
+        <div class="mrow notes">${cell(notes.map(fmt))}</div>
+        <div class="mrow form">${cell(form)}</div>
+        <p class="md">${sc.desc}</p>`;
+      const btns = card.querySelector('.mbtns');
+      btns.appendChild(button('play', '▶ Scale', () => playMetalScale(sc, key.tonic, notes, card)));
+      btns.appendChild(button('play riff', '▶ Riff', () => playMetalRiff(sc, key.tonic, notes, card)));
+      metalEl.appendChild(card);
     });
 
     // Related keys

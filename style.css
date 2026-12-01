@@ -140,11 +140,31 @@ button.play { font-size: 0.82rem; padding: 5px 10px; color: var(--accent); }
 .chord .ct { display: block; font-size: 0.7rem; color: var(--muted); }
 .chord.playing, .chip.playing { background: #34384d; border-color: var(--accent); }
 
-.progs { display: flex; flex-direction: column; gap: 6px; }
-.prog { display: flex; justify-content: space-between; align-items: center; text-align: left; padding: 9px 12px; gap: 10px; }
-.prog .pn { font-weight: 600; font-size: 0.9rem; }
-.prog .pr { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
-.prog .pc { font-weight: 700; color: var(--accent); font-size: 0.9rem; white-space: nowrap; }
+.root-name { color: var(--accent); text-transform: none; letter-spacing: 0; font-size: 0.95rem; }
+.hint { margin: -4px 0 10px; color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
+.metal { display: flex; flex-direction: column; gap: 8px; }
+.mcard {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.mcard.playing { border-color: #e2554a; background: #2b2230; }
+.mtop { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.mn { font-weight: 700; font-size: 0.98rem; }
+.ma { color: var(--muted); font-size: 0.74rem; margin-top: 1px; }
+.mbtns { display: flex; gap: 6px; flex-shrink: 0; }
+.mbtns button { background: #1b1d27; }
+button.riff { color: #ff7a6b; }
+.mrow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; text-align: center; }
+.mrow span { padding: 4px 0; border-radius: 6px; }
+.mrow.notes span { font-weight: 700; background: #1b1d27; font-size: 0.92rem; }
+.mrow.form { margin-top: 3px; }
+.mrow.form span { font-size: 0.72rem; color: var(--muted); padding: 0; }
+.mrow .hl { color: #ff7a6b !important; }
+.mrow.notes .hl { background: #3a2028; }
+.md { margin: 8px 0 0; color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
 
 .related { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .rel { text-align: left; padding: 8px 10px; }
@@ -229,7 +249,7 @@ footer { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
   .chord { min-height: 72px; padding: 8px 2px; }
   .chord .cn { font-size: 1rem; }
   .chord .ct { font-size: 0.66rem; }
-  .prog { min-height: 60px; }
+  .mbtns button { min-height: 38px; }
   .rel { min-height: 54px; }
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "Circle of Fifths",
   "short_name": "Fifths",
-  "description": "Interactive circle of fifths: keys, key signatures, scales, chords and playable progressions.",
+  "description": "Interactive circle of fifths: keys, key signatures, scales, chords, and metal scales and modes with playable riffs.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

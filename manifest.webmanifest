@@ -1,0 +1,16 @@
+{
+  "name": "Circle of Fifths",
+  "short_name": "Fifths",
+  "description": "Interactive circle of fifths: keys, key signatures, scales, chords and playable progressions.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111219",
+  "theme_color": "#111219",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

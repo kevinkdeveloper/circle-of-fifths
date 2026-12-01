@@ -10,6 +10,8 @@ An interactive circle of fifths for exploring keys, key signatures, scales and c
 - **Enharmonic spelling switch** for the keys at the bottom of the circle: B/C♭, F♯/G♭ and D♭/C♯.
 - **Sound** (Web Audio API, no samples): play the scale, any single note, any chord, or a common progression (pop I–V–vi–IV, jazz ii–V–I, Andalusian, and others), with chords flashing on the wheel as they play.
 - **Related keys**: jump to the relative, parallel, dominant and subdominant key.
+- **Built for phones**: swipe the wheel to step around the circle, large touch targets, a compact key bar with play/next/previous that appears when you scroll down, and a side-by-side layout in landscape.
+- **Installable app**: add it to your home screen from the browser and it opens full screen like a normal app, and works offline after the first visit.
 - **Keyboard shortcuts**: ← → move around the circle, M switches major/minor, Space plays the scale.
 
 ## Run it
@@ -23,10 +25,21 @@ python3 -m http.server 8000
 
 To host it on GitHub Pages: repository **Settings → Pages → Deploy from a branch → `main` / root**.
 
+### Install on your phone
+
+Open the GitHub Pages link on your phone, then:
+- **iPhone (Safari)**: Share → *Add to Home Screen*. Turn the silent switch off to hear sound.
+- **Android (Chrome)**: ⋮ menu → *Install app* (or *Add to Home screen*).
+
+Offline support needs the page served over HTTPS (GitHub Pages does this), not opened as a local file.
+
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `index.html` | Page structure |
 | `style.css` | Styling and responsive layout |
-| `app.js` | Music theory (scale spelling, chords, key signatures), wheel drawing and audio |
+| `app.js` | Music theory (scale spelling, chords, key signatures), wheel drawing, audio and touch controls |
+| `manifest.webmanifest` | App name, icons and colours for installing to a home screen |
+| `sw.js` | Service worker that caches the app for offline use |
+| `icons/` | App icons |

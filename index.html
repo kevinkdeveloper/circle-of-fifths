@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111219" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fifths" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>Circle of Fifths</title>
   <meta name="description" content="An interactive circle of fifths: keys, key signatures, scales, diatonic chords and playable progressions." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,6 +23,16 @@
     <h1>Circle of Fifths</h1>
     <p class="sub">Tap a key on the outer ring (major) or middle ring (minor). Tap any chord to hear it.</p>
   </header>
+
+  <!-- Compact bar shown on phones once the wheel scrolls out of view -->
+  <div id="miniBar" class="mini-bar" aria-hidden="true">
+    <button id="miniKey" class="mini-key" title="Back to the wheel"><span class="mini-up">↑</span> <span id="miniKeyName">C major</span></button>
+    <div class="mini-btns">
+      <button id="miniPrev" aria-label="Previous key (a fifth down)">‹</button>
+      <button id="miniPlay" class="play" aria-label="Play scale">▶</button>
+      <button id="miniNext" aria-label="Next key (a fifth up)">›</button>
+    </div>
+  </div>
 
   <main>
     <section class="wheel-wrap">
@@ -73,7 +91,8 @@
       <li>The <b>middle ring</b> is each major key's relative minor: same notes, same key signature, different home note.</li>
       <li>The six bright neighbouring chords around a key (plus the one diminished chord) are the seven chords that belong to it.</li>
       <li>At the bottom, F♯ and G♭ (and their neighbours) sound the same but are spelled differently. Use the spelling button to switch.</li>
-      <li>Keyboard: ← → move around the circle, M switches major/minor, Space plays the scale.</li>
+      <li>On a phone, swipe the wheel left or right to step around the circle. On a keyboard, ← → do the same, M switches major/minor and Space plays the scale.</li>
+      <li>Add it to your home screen to use it like an app, including offline. On iPhone, make sure the silent switch is off to hear sound.</li>
     </ul>
   </details>
 

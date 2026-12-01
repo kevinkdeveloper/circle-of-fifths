@@ -207,7 +207,7 @@
       let alt = null;
       if (rg.alt && ALT_TONICS[q]) {
         const [ax, ay] = polar(rg.alt, mid);
-        alt = el('text', { x: ax, y: ay, class: 'lbl alt' }, svg);
+        alt = el('text', { x: ax, y: ay, class: `lbl alt ${rg.ring}` }, svg);
       }
       const [ux, uy] = polar(rg.num, mid);
       const num = el('text', { x: ux, y: uy, class: 'lbl num' }, svg);
@@ -431,6 +431,7 @@
 
     // Header
     $('keyName').textContent = keyLabel(key);
+    $('miniKeyName').textContent = keyLabel(key);
     const sigNotes = key.scale.filter((n) => n.length > 1).map(fmt);
     $('keySigText').textContent = sigText(sig) + (sigNotes.length ? ` · ${sigNotes.join(' ')}` : '');
     const rel = keyAt(state.pos, state.mode === 'major' ? 'minor' : 'major');
@@ -519,6 +520,50 @@
     else if (e.key.toLowerCase() === 'm') selectKey(state.pos, state.mode === 'major' ? 'minor' : 'major');
     else if (e.key === ' ') { e.preventDefault(); playScale(); }
   });
+
+  // --------------------------------------------------------------- Mobile
+  const wrap = document.querySelector('.wheel-wrap');
+  const miniBar = $('miniBar');
+
+  // Show the compact key bar once the wheel scrolls off screen (phones).
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      const show = !entry.isIntersecting && window.matchMedia('(max-width: 900px)').matches;
+      miniBar.classList.toggle('show', show);
+      miniBar.setAttribute('aria-hidden', show ? 'false' : 'true');
+    }, { threshold: 0.15 }).observe(wrap);
+  }
+  $('miniKey').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  $('miniPlay').addEventListener('click', playScale);
+  $('miniPrev').addEventListener('click', () => selectKey(state.pos - 1, state.mode));
+  $('miniNext').addEventListener('click', () => selectKey(state.pos + 1, state.mode));
+
+  // Swipe left/right on the wheel to step around the circle.
+  let touch = null;
+  svg.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) touch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  svg.addEventListener('touchend', (e) => {
+    if (!touch) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > 1.6 * Math.abs(dy)) {
+      selectKey(state.pos + (dx < 0 ? 1 : -1), state.mode);
+      playChord(diatonicChords(keyAt(state.pos, state.mode))[0]);
+      buzz();
+    }
+  }, { passive: true });
+
+  // Light haptic tick on supported phones (Android).
+  function buzz() { if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {} }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('button, .seg, .center-disc')) buzz();
+  });
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
 
   render();
 

@@ -163,3 +163,92 @@ button.play { font-size: 0.82rem; padding: 5px 10px; color: var(--accent); }
 .guide b { color: var(--text); }
 
 footer { text-align: center; color: #5f6276; font-size: 0.78rem; padding: 26px 16px 32px; }
+
+/* ================================================================ Mobile */
+html { -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior-y: none; }
+button, .seg, .center-disc, #wheel { touch-action: manipulation; }
+button { -webkit-user-select: none; user-select: none; }
+
+header { padding-top: calc(28px + env(safe-area-inset-top)); }
+main, .guide { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+footer { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+
+/* Compact key bar (phones only, appears when the wheel is off screen) */
+.mini-bar {
+  position: fixed;
+  left: 0; right: 0; top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  background: rgba(17, 18, 25, 0.88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  transform: translateY(-110%);
+  transition: transform 0.22s ease;
+}
+.mini-bar.show { transform: none; }
+.mini-key { background: none; border: none; font-weight: 700; font-size: 1.05rem; padding: 8px 4px; }
+.mini-up { color: var(--muted); font-weight: 400; }
+.mini-btns { display: flex; gap: 6px; }
+.mini-btns button { min-width: 44px; min-height: 40px; font-size: 1.15rem; padding: 0 10px; }
+
+@media (min-width: 901px) { .mini-bar { display: none; } }
+
+@media (max-width: 900px) {
+  header { padding-bottom: 0; }
+  .sub { font-size: 0.85rem; }
+  main { gap: 16px; padding-top: 12px; }
+  .wheel-wrap { margin: 0 -6px; }
+
+  /* The wheel shrinks on phones, so enlarge its text (SVG units) to stay legible */
+  .lbl.name.major { font-size: 27px; }
+  .lbl.name.minor { font-size: 19px; }
+  .lbl.name.dim   { font-size: 14px; }
+  .lbl.alt  { font-size: 12px; }
+  .lbl.num  { font-size: 14px; }
+  .lbl.sig  { font-size: 16px; }
+  .lbl.center-key { font-size: 36px; }
+  .lbl.center-mode { font-size: 14px; }
+  .lbl.center-hint { font-size: 12px; }
+
+  .panel { padding: 16px; border-radius: 18px; }
+  .key-head h2 { font-size: 1.55rem; }
+  .head-btns { width: 100%; }
+  .head-btns button { flex: 1; min-height: 42px; }
+
+  /* Bigger touch targets */
+  .chips { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .chip { min-width: 0; min-height: 50px; padding: 8px 0; }
+  button.play { min-height: 38px; padding: 6px 14px; font-size: 0.9rem; }
+  .chords { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .chord { min-height: 72px; padding: 8px 2px; }
+  .chord .cn { font-size: 1rem; }
+  .chord .ct { font-size: 0.66rem; }
+  .prog { min-height: 60px; }
+  .rel { min-height: 54px; }
+}
+
+@media (max-width: 360px) {
+  .chords { grid-template-columns: repeat(3, 1fr); }
+  .chord .ct { display: none; }
+}
+
+/* Landscape phones: wheel and panel side by side */
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+  main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: none; }
+  .wheel-wrap { position: sticky; top: 8px; }
+  header { display: none; }
+}
+
+@media (max-width: 900px) {
+  .lbl.alt.minor { display: none; } /* too cramped on small wheels; the spelling button covers it */
+}
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+  .wheel-wrap { margin: 0; }
+  #wheel { max-height: calc(100vh - 44px); width: auto; max-width: 100%; margin: 0 auto; }
+}

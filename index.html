@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Circle of Fifths</title>
+  <meta name="description" content="An interactive circle of fifths: keys, key signatures, scales, diatonic chords and playable progressions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Music&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Circle of Fifths</h1>
+    <p class="sub">Tap a key on the outer ring (major) or middle ring (minor). Tap any chord to hear it.</p>
+  </header>
+
+  <main>
+    <section class="wheel-wrap">
+      <svg id="wheel" viewBox="0 0 540 540" role="group" aria-label="Circle of fifths"></svg>
+      <div class="legend">
+        <span><i class="sw outer"></i>Major</span>
+        <span><i class="sw inner"></i>Relative minor</span>
+        <span><i class="sw dim"></i>Diminished</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="key-head">
+        <div>
+          <h2 id="keyName">C major</h2>
+          <p id="keySigText" class="muted">No sharps or flats</p>
+        </div>
+        <div class="head-btns">
+          <button id="modeBtn" class="ghost" title="Switch to relative key (M)">Relative minor</button>
+          <button id="enhBtn" class="ghost" hidden></button>
+        </div>
+      </div>
+
+      <svg id="staff" viewBox="0 0 280 100" aria-label="Key signature"></svg>
+
+      <div class="block">
+        <div class="block-head">
+          <h3>Scale</h3>
+          <button id="playScale" class="play">▶ Play scale</button>
+        </div>
+        <div id="scale" class="chips"></div>
+      </div>
+
+      <div class="block">
+        <h3>Chords in this key</h3>
+        <div id="chords" class="chords"></div>
+      </div>
+
+      <div class="block">
+        <h3>Common progressions</h3>
+        <div id="progs" class="progs"></div>
+      </div>
+
+      <div class="block">
+        <h3>Related keys</h3>
+        <div id="related" class="related"></div>
+      </div>
+    </section>
+  </main>
+
+  <details class="guide">
+    <summary>How to read the circle</summary>
+    <ul>
+      <li>Going <b>clockwise</b>, each key is a perfect fifth higher and adds one sharp (or removes a flat).</li>
+      <li>Going <b>anticlockwise</b>, each key is a fifth lower (a fourth higher) and adds one flat.</li>
+      <li>The <b>middle ring</b> is each major key's relative minor: same notes, same key signature, different home note.</li>
+      <li>The six bright neighbouring chords around a key (plus the one diminished chord) are the seven chords that belong to it.</li>
+      <li>At the bottom, F♯ and G♭ (and their neighbours) sound the same but are spelled differently. Use the spelling button to switch.</li>
+      <li>Keyboard: ← → move around the circle, M switches major/minor, Space plays the scale.</li>
+    </ul>
+  </details>
+
+  <footer>Built with plain HTML, CSS and JavaScript. Sound uses the Web Audio API.</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

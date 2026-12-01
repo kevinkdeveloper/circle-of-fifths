@@ -149,11 +149,38 @@
     const c = audio();
     const t = c.currentTime + 0.02 + when;
     chordMidis(chord).forEach((m, i) => tone(m, t + i * 0.012, dur, i === 0 ? 0.13 : 0.1));
+    // Light the chord's segment on the wheel while it sounds
+    light(findSeg(chord.pc, chord.quality), when, dur * 0.75);
   }
 
-  function playNote(midi, when = 0, dur = 0.5) {
+  function playNote(midi, when = 0, dur = 0.5, label = null) {
     const c = audio();
     tone(midi, c.currentTime + 0.02 + when, dur, 0.2);
+    // Light the note's key on the outer ring while it sounds, spelled as in the
+    // current key (e.g. C♯ in D major rather than the segment's default D♭)
+    light(findSeg(mod(midi, 12), ''), when, Math.min(dur * 0.6, 0.6), label);
+  }
+
+  // Turn a wheel segment (background and letters) a brighter shade of its own
+  // colour for `dur` seconds, starting `when` seconds from now. Counts overlaps
+  // so a segment hit twice in a row stays lit until the last one ends.
+  function light(seg, when, dur, label = null) {
+    if (!seg) return;
+    const parts = [seg.path, seg.name, seg.num, seg.alt].filter(Boolean);
+    setTimeout(() => {
+      seg.lit = (seg.lit || 0) + 1;
+      parts.forEach((p) => p.classList.add('lit'));
+      let saved = null;
+      if (label && seg.name.textContent !== label) {
+        saved = seg.name.textContent;
+        seg.name.textContent = label;
+      }
+      setTimeout(() => {
+        if (saved !== null && seg.name.textContent === label) seg.name.textContent = saved;
+        seg.lit -= 1;
+        if (seg.lit <= 0) { seg.lit = 0; parts.forEach((p) => p.classList.remove('lit')); }
+      }, dur * 1000);
+    }, Math.max(0, when * 1000 + 20));
   }
 
   let timers = [];
@@ -203,14 +230,15 @@
         role: 'button',
       }, svg);
       const [nx, ny] = polar(rg.name, mid);
-      const name = el('text', { x: nx, y: ny, class: `lbl name ${rg.ring}` }, svg);
+      const hue = `--h:${mod(q * 30 + 200, 360)}`;
+      const name = el('text', { x: nx, y: ny, class: `lbl name ${rg.ring}`, style: hue }, svg);
       let alt = null;
       if (rg.alt && ALT_TONICS[q]) {
         const [ax, ay] = polar(rg.alt, mid);
-        alt = el('text', { x: ax, y: ay, class: `lbl alt ${rg.ring}` }, svg);
+        alt = el('text', { x: ax, y: ay, class: `lbl alt ${rg.ring}`, style: hue }, svg);
       }
       const [ux, uy] = polar(rg.num, mid);
-      const num = el('text', { x: ux, y: uy, class: 'lbl num' }, svg);
+      const num = el('text', { x: ux, y: uy, class: 'lbl num', style: hue }, svg);
       const seg = { ring: rg.ring, q, path, name, alt, num, rootOffset: rg.rootOffset };
       segs.push(seg);
 
@@ -251,7 +279,6 @@
   function onSegment(seg) {
     if (seg.ring === 'dim') {
       playChord(segChord(seg));
-      flash(seg);
       return;
     }
     const mode = seg.ring === 'major' ? 'major' : 'minor';
@@ -265,12 +292,6 @@
       render();
     }
     playChord(segChord(seg));
-    flash(seg);
-  }
-
-  function flash(seg) {
-    seg.path.classList.add('flash');
-    setTimeout(() => seg.path.classList.remove('flash'), 350);
   }
 
   function findSeg(pc, quality) {
@@ -328,7 +349,7 @@
     const midis = scaleMidis(key);
     const chips = [...$('scale').children];
     midis.forEach((m, i) => {
-      playNote(m, i * 0.28, 0.45);
+      playNote(m, i * 0.28, 0.45, fmt(key.scale[i % 7]));
       const chip = chips[i % 7];
       later(() => chip && chip.classList.add('playing'), i * 0.28);
       later(() => chip && chip.classList.remove('playing'), i * 0.28 + 0.26);
@@ -342,16 +363,8 @@
     prog.deg.forEach((d, i) => {
       const ch = chords[d];
       playChord(ch, i * step, step + 0.2);
-      later(() => {
-        chordBtns[d].classList.add('playing');
-        const s = findSeg(ch.pc, ch.quality);
-        if (s) s.path.classList.add('flash');
-      }, i * step);
-      later(() => {
-        chordBtns[d].classList.remove('playing');
-        const s = findSeg(ch.pc, ch.quality);
-        if (s) s.path.classList.remove('flash');
-      }, i * step + step - 0.08);
+      later(() => chordBtns[d].classList.add('playing'), i * step);
+      later(() => chordBtns[d].classList.remove('playing'), i * step + step - 0.08);
     });
   }
 
@@ -454,7 +467,7 @@
     scaleEl.innerHTML = '';
     const midis = scaleMidis(key);
     key.scale.forEach((n, i) => {
-      scaleEl.appendChild(button(`chip${i === 0 ? ' tonic' : ''}`, `${fmt(n)}<small>${i + 1}</small>`, () => playNote(midis[i])));
+      scaleEl.appendChild(button(`chip${i === 0 ? ' tonic' : ''}`, `${fmt(n)}<small>${i + 1}</small>`, () => playNote(midis[i], 0, 0.5, fmt(n))));
     });
 
     // Chords
@@ -466,8 +479,6 @@
         () => {
           clearTimers();
           playChord(c);
-          const s = findSeg(c.pc, c.quality);
-          if (s) flash(s);
         }));
     });
 

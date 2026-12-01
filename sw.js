@@ -1,5 +1,5 @@
 // Service worker: lets the app load offline once it has been opened.
-const CACHE = 'cof-v1';
+const CACHE = 'cof-v2';
 const SHELL = [
   './',
   './index.html',

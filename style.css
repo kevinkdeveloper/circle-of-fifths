@@ -252,3 +252,19 @@ footer { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
   .wheel-wrap { margin: 0; }
   #wheel { max-height: calc(100vh - 44px); width: auto; max-width: 100%; margin: 0 auto; }
 }
+
+/* ======================================================= Light-up on play */
+/* While a note or chord sounds, its segment turns a brighter shade of its own
+   colour and its letters glow. Quick fade in, slower fade out. */
+.seg.lit { opacity: 1; transition: fill 0.06s, opacity 0.06s; }
+.seg.lit.major { fill: hsl(var(--h) 90% 64%); }
+.seg.lit.minor { fill: hsl(var(--h) 85% 56%); }
+.seg.lit.dim   { fill: hsl(var(--h) 75% 50%); }
+
+.lbl { transition: fill 0.25s, filter 0.25s; }
+.lbl.lit {
+  fill: hsl(var(--h) 100% 96%);
+  filter: drop-shadow(0 0 3px hsl(var(--h) 100% 80%)) drop-shadow(0 0 7px hsl(var(--h) 100% 60%));
+  transition: fill 0.06s, filter 0.06s;
+}
+.lbl.num.lit { opacity: 1; }
